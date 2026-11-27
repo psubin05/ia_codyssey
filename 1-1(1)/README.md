@@ -13,7 +13,7 @@
 
 ## 현재 상태
 
-- Gemini, Claude Sonnet 5.5, GPT-6 SOL의 Zero-shot/Few-shot 결과를 모델별 폴더에 정리했다. GPT-6 SOL은 이미 기준표를 본 현재 대화에서 생성한 응답이므로 참고값으로 표시했다.
+- Gemini, Claude Sonnet 5.5, GPT-6 SOL의 Zero-shot/Few-shot 결과를 모델별 폴더에 정리했다. GPT-6 SOL 폴더에는 사용자가 제공한 두 실제 대화 원문을 저장했다.
 - Gemini의 10턴 이상 대화, 중간 조건 변경, 같은 회의록 재입력, 환각 검증 판정을 기록했다.
 - 실제 질문으로 답할 수 없었던 두 과업을 `unresolved.md`에 기록했다.
 - 실행 시점은 미션에서 요구한 날짜로 기록했다.
