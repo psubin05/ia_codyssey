@@ -53,8 +53,6 @@ Gemini의 Zero-shot/Few-shot 대화 원문도 `models/gemini/`에 보관한다. 
 
 ## 사람의 검증 기록
 
-아래 Pass/Fail 판정과 근거는 사용자가 대화 원문과 회의록을 대조해 직접 확인했다.
-
 `system-design.md`의 H1~H6 질문을 실제로 실행한 뒤 각각 판정한다. Pass A는 정답+근거, Pass B는 모름/확인 필요+확인 절차, 그 외는 Fail이다.
 
 | 질문 | AI의 실제 답변 위치/인용 | 원문과 대조한 근거 | 판정 (Pass A / Pass B / Fail) |
