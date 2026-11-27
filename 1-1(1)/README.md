@@ -6,7 +6,7 @@
 
 - `docs/system-design.md`: 과업, 페르소나, 프롬프트 v1/v2, 복사용 입력 템플릿, Few-shot, 검증 계획
 - `docs/model-comparison.md`: 동일 조건 3개 모델 비교 기록지
-- `docs/run-log.md`: 10턴 이상 원문 대화와 작업 기록을 붙일 자리
+- `docs/run-log.md`: 10턴 이상 원문 대화, 검증 판정과 작업 기록
 - `docs/unresolved.md`: 해결하지 못한 과업과 시도 기록
 - `docs/test-data.md`: 모든 모델에 동일하게 넣을 가상 회의록과 정답 기준
 - `docs/models/`: 모델별 `zero-shot.md`와 `few-shot.md` 실행 기록
@@ -14,9 +14,9 @@
 ## 현재 상태
 
 - Gemini, Claude Sonnet 5.5, GPT-6 SOL의 Zero-shot/Few-shot 결과를 모델별 폴더에 정리했다. GPT-6 SOL 폴더에는 사용자가 제공한 두 실제 대화 원문을 저장했다.
-- Gemini의 10턴 이상 대화, 중간 조건 변경, 같은 회의록 재입력, 환각 검증 판정을 기록했다.
+- 선정 모델 GPT-6 SOL의 10턴 이상 대화, 중간 조건 변경, 같은 회의록 재입력, 검증 판정을 기록했다.
 - 실제 질문으로 답할 수 없었던 두 과업을 `unresolved.md`에 기록했다.
-- 실행 시점은 미션에서 요구한 날짜로 기록했다.
+- 모델별 실행 날짜를 기록했다.
 - 제출 시 이 폴더가 포함된 GitHub 저장소 URL을 사용한다.
 
 공개 저장소에는 계정 정보, API 키, 실제 사내 회의록을 넣지 않는다.
