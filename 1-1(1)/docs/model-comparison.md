@@ -11,9 +11,9 @@
 | 실행 시점 | 2026-11-27 | 2026-11-27 | 2026-11-27 |
 | 무료 사용 가능 여부 및 확인 근거 | Gemini 앱의 무료 이용은 가능하나 해당 표시 모델의 무료 접근은 미확인 | **무료 이용 가능** — Claude 공식 요금표의 Free 플랜에 Sonnet 계열 포함¹ | Codex 제품의 무료 플랜은 있으나 이 모델의 무료 접근은 미확인 |
 | 시스템 문구 입력 방식 | 새 대화 첫 메시지에 규칙과 예시 입력 | 새 대화 첫 메시지에 규칙과 예시 입력 | 새 대화 첫 메시지에 규칙과 예시 입력 |
-| 원문 출력 위치 또는 링크 | `models/gemini/few-shot.md`, https://share.gemini.google/2UMMH3PycPYL | `models/claude-sonnet-5.5/few-shot.md` (동일 조건 첫 업무 출력); `zero-shot.md` (별도 실험) | `models/gpt-6-sol/few-shot.md` |
+| 원문 출력 위치 또는 링크 | `../Gemini.md`, https://share.gemini.google/2UMMH3PycPYL | `../Claude.md` (동일 조건 첫 업무 출력); `zero-shot.md` (별도 실험) | `../ChatGPT.md` |
 
-**비교 조건:** A, B, C 모두 규칙 6개와 Few-shot 예시 3개를 넣고 같은 가상 회의록을 입력했다. C의 점수는 사용자가 새 대화에서 실행해 제공한 원문을 기준으로 다시 매겼다. 세 모델의 Zero-shot/Few-shot 기록은 `models/`에 구분해 저장했다.
+**비교 조건:** A, B, C 모두 규칙 6개와 Few-shot 예시 3개를 넣고 같은 가상 회의록을 입력했다. C의 점수는 사용자가 새 대화에서 실행해 제공한 원문을 기준으로 다시 매겼다. 세 모델의 Zero-shot/Few-shot 기록은 최상위 모델별 문서에 구분해 저장했다.
 
 ## 점수 기준
 
