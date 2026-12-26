@@ -1,0 +1,6 @@
+/_이전작업/
+/bonus/_작업파일/
+/assets/*.dat
+/bonus/gemini_local_preflight.json
+__pycache__/
+*.pyc
