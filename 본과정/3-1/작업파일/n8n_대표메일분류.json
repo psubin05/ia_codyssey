@@ -1,0 +1,220 @@
+{
+  "name": "대표메일 자동 분류",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": { "item": [{ "mode": "everyMinute" }] },
+        "simple": false,
+        "filters": { "q": "in:inbox subject:CODISSEY31 is:unread" },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "메일 도착",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=너는 회사 대표 메일함을 정리하는 담당자다.\n아래 메일을 읽고 JSON 하나만 출력해라. 설명, 마크다운, 코드블록 표시는 쓰지 마라.\n\n{\"category\": \"견적\" 또는 \"문의\" 또는 \"광고\", \"summary\": \"40자 이내 한 문장 요약\", \"urgent\": true 또는 false}\n\n분류 기준:\n- 견적: 가격, 단가, 수량, 견적서, 구매·발주를 묻거나 요청하는 메일\n- 광고: 판매·홍보·뉴스레터·이벤트·영업 제안처럼 회사가 답할 필요가 없는 메일\n- 문의: 위 두 가지가 아닌 모든 메일\nurgent는 마감일이나 \"급함\", \"오늘까지\" 같은 표현이 있으면 true.\n\n제목: {{ $json.subject }}\n보낸 사람: {{ $json.from.text }}\n본문: {{ $json.text }}"
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "AI 분류·요약",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": { "temperature": 0 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Gemini 모델",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [240, 520]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "category",
+              "value": "={{ JSON.parse($json.text.replace(/```json|```/g, '').trim()).category }}",
+              "type": "string"
+            },
+            {
+              "id": "b1000000-0000-4000-8000-000000000002",
+              "name": "summary",
+              "value": "={{ JSON.parse($json.text.replace(/```json|```/g, '').trim()).summary }}",
+              "type": "string"
+            },
+            {
+              "id": "b1000000-0000-4000-8000-000000000003",
+              "name": "urgent",
+              "value": "={{ String(JSON.parse($json.text.replace(/```json|```/g, '').trim()).urgent) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "분류 정리",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "1e_B1BFEr9-BoIh12TquLRpMch7HNzEXemR6lGYKhylE", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "n8n", "mode": "name" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "받은시각": "={{ $('메일 도착').item.json.date }}",
+            "보낸사람": "={{ $('메일 도착').item.json.from.text }}",
+            "제목": "={{ $('메일 도착').item.json.subject }}",
+            "분류": "={{ $json.category }}",
+            "요약": "={{ $json.summary }}",
+            "긴급": "={{ $json.urgent }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "받은시각", "displayName": "받은시각", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "보낸사람", "displayName": "보낸사람", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "제목", "displayName": "제목", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "분류", "displayName": "분류", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "요약", "displayName": "요약", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "긴급", "displayName": "긴급", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "시트에 기록",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+                "conditions": [
+                  {
+                    "id": "c1000000-0000-4000-8000-000000000001",
+                    "leftValue": "={{ $('분류 정리').item.json.category }}",
+                    "rightValue": "견적",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "견적"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+                "conditions": [
+                  {
+                    "id": "c1000000-0000-4000-8000-000000000002",
+                    "leftValue": "={{ $('분류 정리').item.json.category }}",
+                    "rightValue": "광고",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "광고"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+                "conditions": [
+                  {
+                    "id": "c1000000-0000-4000-8000-000000000003",
+                    "leftValue": "={{ $('분류 정리').item.json.category }}",
+                    "rightValue": "문의",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "문의"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "분류별 분기",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [960, 300]
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('메일 도착').item.json.id }}",
+        "labelIds": ["Label_5"]
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "견적확인 라벨",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1220, 140]
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('메일 도착').item.json.id }}",
+        "labelIds": ["Label_3"]
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "광고 라벨",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1220, 300]
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('메일 도착').item.json.id }}",
+        "labelIds": ["Label_4"]
+      },
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "답장필요 라벨",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1220, 460]
+    }
+  ],
+  "connections": {
+    "메일 도착": { "main": [[{ "node": "AI 분류·요약", "type": "main", "index": 0 }]] },
+    "Gemini 모델": { "ai_languageModel": [[{ "node": "AI 분류·요약", "type": "ai_languageModel", "index": 0 }]] },
+    "AI 분류·요약": { "main": [[{ "node": "분류 정리", "type": "main", "index": 0 }]] },
+    "분류 정리": { "main": [[{ "node": "시트에 기록", "type": "main", "index": 0 }]] },
+    "시트에 기록": { "main": [[{ "node": "분류별 분기", "type": "main", "index": 0 }]] },
+    "분류별 분기": {
+      "main": [
+        [{ "node": "견적확인 라벨", "type": "main", "index": 0 }],
+        [{ "node": "광고 라벨", "type": "main", "index": 0 }],
+        [{ "node": "답장필요 라벨", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

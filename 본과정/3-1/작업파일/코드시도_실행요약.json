@@ -1,0 +1,13 @@
+{
+  "workflow": "3-1 한계 기록 - 인용문 제거 코드 시도",
+  "startedAt": "2026-12-27T03:24:38.478Z",
+  "status": "success",
+  "nodeStatus": {
+    "수동 시작": "success",
+    "가상 메일 본문": "success",
+    "인용문 제거 코드": "success"
+  },
+  "inputText": "안녕하세요. 책상 50개 단가와 납기를 알려주세요.\n\n-----Original Message-----\n작년에 보낸 이전 문의입니다.\n",
+  "cleanText": "안녕하세요. 책상 50개 단가와 납기를 알려주세요.",
+  "originalTextPreserved": true
+}
