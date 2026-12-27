@@ -1,0 +1,1640 @@
+{
+  "name": "AI 뉴스 요약 자동화",
+  "flow": [
+    {
+      "id": 1,
+      "module": "rss:ActionReadArticles",
+      "version": 4,
+      "parameters": {
+        "include": []
+      },
+      "mapper": {
+        "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+        "username": "",
+        "password": "",
+        "filterDateFrom": "",
+        "filterDateTo": "",
+        "maxResults": "1",
+        "gzip": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        },
+        "setupValidation": {
+          "version": 1,
+          "configuration": "84998435bbb50a1f",
+          "result": {
+            "valid": true,
+            "fields": []
+          }
+        },
+        "restore": {},
+        "parameters": [
+          {
+            "name": "key",
+            "type": "keychain:rss-basic-auth",
+            "label": "Credentials"
+          },
+          {
+            "name": "include",
+            "type": "select",
+            "label": "Process RSS fields",
+            "multiple": true,
+            "validate": {
+              "enum": [
+                "google-merchant-center",
+                "itunes"
+              ]
+            }
+          }
+        ],
+        "expect": [
+          {
+            "name": "url",
+            "type": "url",
+            "label": "URL",
+            "required": true
+          },
+          {
+            "name": "username",
+            "type": "text",
+            "label": "User name"
+          },
+          {
+            "name": "password",
+            "type": "password",
+            "label": "Password"
+          },
+          {
+            "name": "filterDateFrom",
+            "type": "date",
+            "label": "Date from"
+          },
+          {
+            "name": "filterDateTo",
+            "type": "date",
+            "label": "Date to "
+          },
+          {
+            "name": "maxResults",
+            "type": "number",
+            "label": "Maximum number of returned items",
+            "required": true
+          },
+          {
+            "name": "gzip",
+            "type": "boolean",
+            "label": "Request compressed content",
+            "required": true
+          }
+        ],
+        "interface": [
+          {
+            "name": "title",
+            "type": "text",
+            "label": "Title"
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "label": "Description"
+          },
+          {
+            "name": "summary",
+            "type": "text",
+            "label": "Summary"
+          },
+          {
+            "name": "author",
+            "type": "text",
+            "label": "Author"
+          },
+          {
+            "name": "url",
+            "type": "url",
+            "label": "URL"
+          },
+          {
+            "name": "dateUpdated",
+            "type": "date",
+            "label": "Date updated"
+          },
+          {
+            "name": "dateCreated",
+            "type": "date",
+            "label": "Date created"
+          },
+          {
+            "name": "comments",
+            "type": "url",
+            "label": "Comments"
+          },
+          {
+            "name": "image",
+            "type": "collection",
+            "label": "Image",
+            "spec": [
+              {
+                "name": "title",
+                "label": "Name",
+                "type": "text"
+              },
+              {
+                "name": "url",
+                "label": "URL",
+                "type": "url"
+              }
+            ]
+          },
+          {
+            "name": "categories",
+            "type": "array",
+            "label": "Categories",
+            "spec": {
+              "type": "text"
+            }
+          },
+          {
+            "name": "source",
+            "type": "collection",
+            "label": "Source",
+            "spec": [
+              {
+                "name": "title",
+                "label": "Name",
+                "type": "text"
+              },
+              {
+                "name": "url",
+                "label": "URL",
+                "type": "url"
+              }
+            ]
+          },
+          {
+            "name": "enclosures",
+            "type": "array",
+            "label": "Enclosures",
+            "spec": [
+              {
+                "name": "url",
+                "label": "URL",
+                "type": "url"
+              },
+              {
+                "name": "type",
+                "label": "Type",
+                "type": "text"
+              },
+              {
+                "name": "length",
+                "label": "Length",
+                "type": "number"
+              }
+            ]
+          },
+          {
+            "name": "rssFields",
+            "label": "RSS fields",
+            "help": "Other RSS fields. All values are in text format.",
+            "type": "collection",
+            "spec": [
+              {
+                "name": "title",
+                "label": "title",
+                "type": "text"
+              },
+              {
+                "name": "link",
+                "label": "link",
+                "type": "text"
+              },
+              {
+                "name": "pubdate",
+                "label": "pubdate",
+                "type": "text"
+              },
+              {
+                "name": "category",
+                "label": "category",
+                "type": "text"
+              },
+              {
+                "name": "guid",
+                "label": "guid",
+                "type": "text"
+              },
+              {
+                "name": "description",
+                "label": "description",
+                "type": "text"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "module": "datastore:ExistRecord",
+      "version": 1,
+      "parameters": {
+        "datastore": 237252
+      },
+      "filter": {
+        "name": "AI 뉴스 필터",
+        "conditions": [
+          [
+            {
+              "a": "{{1.title}}{{1.description}}",
+              "o": "text:pattern:ci",
+              "b": "\\b(AI|artificial intelligence|LLM|machine learning|ChatGPT|Gemini)\\b"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "key": "{{1.rssFields.guid}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        },
+        "setupValidation": {
+          "version": 1,
+          "configuration": "6a6e3579d4dd0fc8",
+          "result": {
+            "valid": true,
+            "fields": []
+          }
+        },
+        "restore": {
+          "parameters": {
+            "datastore": {
+              "label": "Saved_News"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "datastore",
+            "type": "datastore",
+            "label": "Data store",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "key",
+            "type": "text",
+            "label": "Key",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "gemini-ai:simpleTextPrompt",
+      "version": 1,
+      "parameters": {},
+      "filter": {
+        "name": "중복 기사 제외",
+        "conditions": [
+          [
+            {
+              "a": "{{5.exist}}",
+              "o": "boolean:equal",
+              "b": "false"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "model": "gemini-2.5-flash",
+        "textPrompt": "당신은 AI 기술 뉴스 분석가입니다.\n제공된 기사 정보를 바탕으로 다음 작업을 수행하세요.\n\n1. 핵심 내용을 한국어로 최대 3줄로 요약하세요.\n2. 감성을 긍정, 중립, 부정 중 하나로 분류하세요.\n3. 기사에 없는 정보는 추가하지 마세요.\n4. 반드시 아래 JSON 형식으로만 출력하고, 코드 블록이나 추가 설명은 작성하지 마세요.\n\n{\"summary\":\"요약문\",\"sentiment\":\"중립\"}\n\n기사 제목:{{1.title}}\n기사 내용:{{1.description}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        },
+        "setupValidation": {
+          "version": 1,
+          "configuration": "9da0ec4ea0bb6dbb",
+          "result": {
+            "valid": true,
+            "fields": []
+          }
+        },
+        "restore": {
+          "expect": {
+            "model": {
+              "label": "Gemini 2.5 FlashApplies smart reasoning to fast data tasks while ensuring quick response times"
+            }
+          }
+        },
+        "expect": [
+          {
+            "name": "model",
+            "type": "select",
+            "label": "Model",
+            "required": true,
+            "validate": {
+              "enum": [
+                "gemini-2.5-flash",
+                "gemini-4-neon",
+                "gemini-4-hydrogen",
+                "gemini-4-carbon",
+                "gemini-4-argon",
+                "gemini-3.8-flash",
+                "gemini-3.6-flash",
+                "gemini-3.1-pro-preview",
+                "gemini-3-flash-preview",
+                "gemini-2.5-pro"
+              ]
+            }
+          },
+          {
+            "name": "textPrompt",
+            "type": "text",
+            "label": "Text prompt",
+            "required": true
+          }
+        ]
+      },
+      "onerror": [
+        {
+          "id": 7,
+          "module": "builtin:Ignore",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 900,
+              "y": 150
+            },
+            "setupValidation": {
+              "version": 1,
+              "configuration": "19a3c3342ff25f13",
+              "result": {
+                "valid": true,
+                "fields": []
+              }
+            },
+            "restore": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {
+        "type": ""
+      },
+      "mapper": {
+        "json": "{{2.result}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": -150
+        },
+        "setupValidation": {
+          "version": 1,
+          "configuration": "b9bded1f43494575",
+          "result": {
+            "valid": true,
+            "fields": []
+          }
+        },
+        "restore": {
+          "parameters": {
+            "type": {
+              "label": "Choose a data structure"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "type",
+            "type": "udt",
+            "label": "Data structure"
+          }
+        ],
+        "expect": [
+          {
+            "name": "json",
+            "type": "text",
+            "label": "JSON string",
+            "required": true
+          }
+        ]
+      },
+      "onerror": [
+        {
+          "id": 8,
+          "module": "builtin:Ignore",
+          "version": 1,
+          "metadata": {
+            "designer": {
+              "x": 1200,
+              "y": 0
+            },
+            "setupValidation": {
+              "version": 1,
+              "configuration": "4ba4d54bc379d2ef",
+              "result": {
+                "valid": true,
+                "fields": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "module": "notion:createDataSourceItem",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": 13036228
+      },
+      "mapper": {
+        "select": "list",
+        "data_source": "443bbf86-fac1-80e4-94c1-000bdf45eccc",
+        "fields": {
+          "title": "{{1.title}}",
+          "NA%7Da": "{{1.url}}",
+          "YYlg": {
+            "start": "{{1.dateCreated}}"
+          },
+          "hJwf": "{{3.sentiment}}",
+          "%7DLUz": "{{3.summary}}"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": -300
+        },
+        "setupValidation": {
+          "version": 1,
+          "configuration": "b52fc095a3e84cf5",
+          "result": {
+            "valid": true,
+            "fields": []
+          }
+        },
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "AI News Notion",
+              "data": {
+                "scoped": "true",
+                "connection": "notion2"
+              }
+            }
+          },
+          "expect": {
+            "select": {
+              "label": "Specific Fields of Data Source"
+            },
+            "data_source": {
+              "rpcSearch": {
+                "label": "뉴스목록",
+                "value": "443bbf86-fac1-80e4-94c1-000bdf45eccc"
+              },
+              "nested": [
+                {
+                  "name": "fields",
+                  "label": "Fields",
+                  "type": "collection",
+                  "spec": [
+                    {
+                      "name": "title",
+                      "label": "제목",
+                      "required": true,
+                      "metadata": {
+                        "type": "title"
+                      },
+                      "type": "text"
+                    },
+                    {
+                      "name": "NA%7Da",
+                      "label": "원문링크",
+                      "metadata": {
+                        "type": "url"
+                      },
+                      "type": "url"
+                    },
+                    {
+                      "name": "YYlg",
+                      "label": "발행일시",
+                      "type": "collection",
+                      "spec": [
+                        {
+                          "name": "start",
+                          "label": "Start Time",
+                          "type": "date"
+                        },
+                        {
+                          "name": "end",
+                          "label": "End Time",
+                          "type": "date",
+                          "help": "Optional. Use only when entering a date range."
+                        },
+                        {
+                          "name": "includeTime",
+                          "label": "Include Time",
+                          "type": "select",
+                          "options": [
+                            {
+                              "label": "Yes",
+                              "value": true
+                            },
+                            {
+                              "label": "No",
+                              "value": false,
+                              "default": true
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "hJwf",
+                      "label": "감성",
+                      "metadata": {
+                        "type": "select"
+                      },
+                      "type": "select",
+                      "validate": false,
+                      "options": []
+                    },
+                    {
+                      "name": "%7DLUz",
+                      "label": "요약문",
+                      "metadata": {
+                        "type": "rich_text"
+                      },
+                      "type": "text"
+                    }
+                  ]
+                }
+              ]
+            },
+            "fields": {
+              "nested": {
+                "YYlg": {
+                  "nested": {
+                    "includeTime": {
+                      "mode": "chose"
+                    }
+                  }
+                },
+                "hJwf": {
+                  "mode": "edit"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:notion2,notion3",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "select",
+            "type": "select",
+            "label": "Input method",
+            "required": true,
+            "validate": {
+              "enum": [
+                "map",
+                "list"
+              ]
+            }
+          },
+          {
+            "name": "data_source",
+            "type": "text",
+            "label": "Data Source ID",
+            "required": true
+          },
+          {
+            "name": "fields",
+            "type": "collection",
+            "label": "Fields",
+            "spec": [
+              {
+                "name": "title",
+                "type": "text",
+                "label": "제목",
+                "metadata": {
+                  "type": "title"
+                },
+                "required": true
+              },
+              {
+                "name": "NA%7Da",
+                "type": "url",
+                "label": "원문링크",
+                "metadata": {
+                  "type": "url"
+                }
+              },
+              {
+                "name": "YYlg",
+                "type": "collection",
+                "label": "발행일시",
+                "spec": [
+                  {
+                    "name": "start",
+                    "type": "date",
+                    "label": "Start Time"
+                  },
+                  {
+                    "name": "end",
+                    "type": "date",
+                    "label": "End Time"
+                  },
+                  {
+                    "name": "includeTime",
+                    "type": "select",
+                    "label": "Include Time",
+                    "validate": {
+                      "enum": [
+                        true,
+                        false
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "hJwf",
+                "type": "select",
+                "label": "감성",
+                "metadata": {
+                  "type": "select"
+                }
+              },
+              {
+                "name": "%7DLUz",
+                "type": "text",
+                "label": "요약문",
+                "metadata": {
+                  "type": "rich_text"
+                }
+              }
+            ]
+          }
+        ],
+        "interface": [
+          {
+            "name": "object",
+            "type": "text",
+            "label": "Object"
+          },
+          {
+            "name": "id",
+            "type": "text",
+            "label": "Database Item ID"
+          },
+          {
+            "name": "created_time",
+            "type": "date",
+            "label": "Created Time"
+          },
+          {
+            "name": "last_edited_time",
+            "type": "date",
+            "label": "Last Edited Time"
+          },
+          {
+            "name": "in_trash",
+            "type": "boolean",
+            "label": "In trash"
+          },
+          {
+            "name": "public_url",
+            "type": "text",
+            "label": "Public URL"
+          },
+          {
+            "name": "request_id",
+            "type": "text",
+            "label": "Request ID"
+          },
+          {
+            "name": "created_by",
+            "spec": [
+              {
+                "name": "object",
+                "type": "text",
+                "label": "Object"
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "label": "ID"
+              }
+            ],
+            "type": "collection",
+            "label": "Created by"
+          },
+          {
+            "name": "last_edited_by",
+            "spec": [
+              {
+                "name": "object",
+                "type": "text",
+                "label": "Object"
+              },
+              {
+                "name": "id",
+                "type": "uuid",
+                "label": "ID"
+              }
+            ],
+            "type": "collection",
+            "label": "Last Edited by"
+          },
+          {
+            "name": "icon",
+            "spec": [
+              {
+                "name": "type",
+                "type": "text",
+                "label": "Type"
+              },
+              {
+                "name": "emoji",
+                "type": "text",
+                "label": "Emoji"
+              }
+            ],
+            "type": "collection",
+            "label": "Icon"
+          },
+          {
+            "name": "cover",
+            "spec": [
+              {
+                "name": "type",
+                "type": "text",
+                "label": "Type"
+              },
+              {
+                "name": "external",
+                "spec": [
+                  {
+                    "name": "url",
+                    "type": "text",
+                    "label": "URL"
+                  }
+                ],
+                "type": "collection",
+                "label": "External"
+              }
+            ],
+            "type": "collection",
+            "label": "Cover"
+          },
+          {
+            "name": "url",
+            "type": "text",
+            "label": "URL"
+          },
+          {
+            "name": "parent",
+            "spec": [
+              {
+                "name": "type",
+                "type": "text",
+                "label": "Type"
+              },
+              {
+                "name": "workspace",
+                "type": "boolean",
+                "label": "Workspace"
+              },
+              {
+                "name": "page_id",
+                "type": "text",
+                "label": "Page ID"
+              },
+              {
+                "name": "database_id",
+                "type": "text",
+                "label": "Database ID"
+              },
+              {
+                "name": "data_source_id",
+                "type": "text",
+                "label": "Data Source ID"
+              }
+            ],
+            "type": "collection",
+            "label": "Parent"
+          },
+          {
+            "name": "archived",
+            "type": "boolean",
+            "label": "Archived"
+          },
+          {
+            "name": "properties",
+            "spec": {
+              "spec": [
+                {
+                  "name": "id",
+                  "type": "text",
+                  "label": "ID"
+                },
+                {
+                  "name": "type",
+                  "type": "text",
+                  "label": "Type"
+                },
+                {
+                  "name": "people",
+                  "spec": {
+                    "spec": [
+                      {
+                        "name": "object",
+                        "type": "text",
+                        "label": "Object"
+                      },
+                      {
+                        "name": "id",
+                        "type": "text",
+                        "label": "ID"
+                      },
+                      {
+                        "name": "name",
+                        "type": "text",
+                        "label": "Name"
+                      },
+                      {
+                        "name": "avatar_url",
+                        "type": "text",
+                        "label": "Avatar Url"
+                      },
+                      {
+                        "name": "type",
+                        "type": "text",
+                        "label": "Type"
+                      },
+                      {
+                        "name": "person",
+                        "spec": [
+                          {
+                            "name": "email",
+                            "type": "text",
+                            "label": "Email"
+                          }
+                        ],
+                        "type": "collection",
+                        "label": "Person"
+                      }
+                    ],
+                    "type": "collection"
+                  },
+                  "type": "array",
+                  "label": "People"
+                },
+                {
+                  "name": "url",
+                  "type": "text",
+                  "label": "URL"
+                },
+                {
+                  "name": "text",
+                  "spec": {
+                    "spec": [
+                      {
+                        "name": "type",
+                        "type": "text",
+                        "label": "Type"
+                      },
+                      {
+                        "name": "text",
+                        "spec": [
+                          {
+                            "name": "content",
+                            "type": "text",
+                            "label": "Content"
+                          },
+                          {
+                            "name": "link",
+                            "type": "text",
+                            "label": "Link"
+                          }
+                        ],
+                        "type": "collection",
+                        "label": "Text"
+                      },
+                      {
+                        "name": "annotations",
+                        "spec": [
+                          {
+                            "name": "bold",
+                            "type": "boolean",
+                            "label": "Bold"
+                          },
+                          {
+                            "name": "italic",
+                            "type": "boolean",
+                            "label": "Italic"
+                          },
+                          {
+                            "name": "strikethrough",
+                            "type": "boolean",
+                            "label": "Strikethrough"
+                          },
+                          {
+                            "name": "underline",
+                            "type": "boolean",
+                            "label": "Underline"
+                          },
+                          {
+                            "name": "code",
+                            "type": "boolean",
+                            "label": "Code"
+                          },
+                          {
+                            "name": "color",
+                            "type": "text",
+                            "label": "Color"
+                          }
+                        ],
+                        "type": "collection",
+                        "label": "Annotations"
+                      },
+                      {
+                        "name": "plain_text",
+                        "type": "text",
+                        "label": "Plain Text"
+                      },
+                      {
+                        "name": "href",
+                        "type": "text",
+                        "label": "Href"
+                      }
+                    ],
+                    "type": "collection"
+                  },
+                  "type": "array",
+                  "label": "Text"
+                },
+                {
+                  "name": "select",
+                  "spec": [
+                    {
+                      "name": "id",
+                      "type": "text",
+                      "label": "ID"
+                    },
+                    {
+                      "name": "name",
+                      "type": "text",
+                      "label": "Name"
+                    },
+                    {
+                      "name": "color",
+                      "type": "text",
+                      "label": "Color"
+                    }
+                  ],
+                  "type": "collection",
+                  "label": "Select"
+                },
+                {
+                  "name": "email",
+                  "type": "text",
+                  "label": "Email"
+                },
+                {
+                  "name": "phone_number",
+                  "type": "text",
+                  "label": "Phone Number"
+                },
+                {
+                  "name": "multi_select",
+                  "spec": {
+                    "spec": [
+                      {
+                        "name": "id",
+                        "type": "text",
+                        "label": "ID"
+                      },
+                      {
+                        "name": "name",
+                        "type": "text",
+                        "label": "Name"
+                      },
+                      {
+                        "name": "color",
+                        "type": "text",
+                        "label": "Color"
+                      }
+                    ],
+                    "type": "collection"
+                  },
+                  "type": "array",
+                  "label": "Multi Select"
+                },
+                {
+                  "name": "date",
+                  "spec": [
+                    {
+                      "name": "start",
+                      "type": "text",
+                      "label": "Start"
+                    },
+                    {
+                      "name": "end",
+                      "type": "text",
+                      "label": "End"
+                    }
+                  ],
+                  "type": "collection",
+                  "label": "Date"
+                },
+                {
+                  "name": "checkbox",
+                  "type": "boolean",
+                  "label": "Checkbox"
+                },
+                {
+                  "name": "number",
+                  "type": "number",
+                  "label": "Number"
+                },
+                {
+                  "name": "files",
+                  "spec": {
+                    "spec": [
+                      {
+                        "name": "name",
+                        "type": "text",
+                        "label": "Name"
+                      }
+                    ],
+                    "type": "collection"
+                  },
+                  "type": "array",
+                  "label": "Files"
+                },
+                {
+                  "name": "title",
+                  "spec": {
+                    "spec": [
+                      {
+                        "name": "type",
+                        "type": "text",
+                        "label": "Type"
+                      },
+                      {
+                        "name": "text",
+                        "spec": [
+                          {
+                            "name": "content",
+                            "type": "text",
+                            "label": "Content"
+                          },
+                          {
+                            "name": "link",
+                            "type": "text",
+                            "label": "Link"
+                          }
+                        ],
+                        "type": "collection",
+                        "label": "Text"
+                      },
+                      {
+                        "name": "annotations",
+                        "spec": [
+                          {
+                            "name": "bold",
+                            "type": "boolean",
+                            "label": "Bold"
+                          },
+                          {
+                            "name": "italic",
+                            "type": "boolean",
+                            "label": "Italic"
+                          },
+                          {
+                            "name": "strikethrough",
+                            "type": "boolean",
+                            "label": "Strikethrough"
+                          },
+                          {
+                            "name": "underline",
+                            "type": "boolean",
+                            "label": "Underline"
+                          },
+                          {
+                            "name": "code",
+                            "type": "boolean",
+                            "label": "Code"
+                          },
+                          {
+                            "name": "color",
+                            "type": "text",
+                            "label": "Color"
+                          }
+                        ],
+                        "type": "collection",
+                        "label": "Annotations"
+                      },
+                      {
+                        "name": "plain_text",
+                        "type": "text",
+                        "label": "Plain Text"
+                      },
+                      {
+                        "name": "href",
+                        "type": "text",
+                        "label": "Href"
+                      }
+                    ],
+                    "type": "collection"
+                  },
+                  "type": "array",
+                  "label": "Title"
+                },
+                {
+                  "name": "last_edited_time",
+                  "time": true,
+                  "type": "date",
+                  "label": "Last Edited Time"
+                },
+                {
+                  "name": "created_time",
+                  "time": true,
+                  "type": "date",
+                  "label": "Created Time"
+                },
+                {
+                  "name": "last_edited_by",
+                  "spec": [
+                    {
+                      "name": "object",
+                      "type": "text",
+                      "label": "Object"
+                    },
+                    {
+                      "name": "id",
+                      "type": "text",
+                      "label": "ID"
+                    },
+                    {
+                      "name": "name",
+                      "type": "text",
+                      "label": "Name"
+                    },
+                    {
+                      "name": "avatar_url",
+                      "type": "text",
+                      "label": "Avatar Url"
+                    },
+                    {
+                      "name": "type",
+                      "type": "text",
+                      "label": "Type"
+                    },
+                    {
+                      "name": "person",
+                      "spec": [
+                        {
+                          "name": "email",
+                          "type": "text",
+                          "label": "Email"
+                        }
+                      ],
+                      "type": "collection",
+                      "label": "Person"
+                    }
+                  ],
+                  "type": "collection",
+                  "label": "Last Edited By"
+                },
+                {
+                  "name": "created_by",
+                  "spec": [
+                    {
+                      "name": "object",
+                      "type": "text",
+                      "label": "Object"
+                    },
+                    {
+                      "name": "id",
+                      "type": "text",
+                      "label": "ID"
+                    },
+                    {
+                      "name": "name",
+                      "type": "text",
+                      "label": "Name"
+                    },
+                    {
+                      "name": "avatar_url",
+                      "type": "text",
+                      "label": "Avatar Url"
+                    },
+                    {
+                      "name": "type",
+                      "type": "text",
+                      "label": "Type"
+                    },
+                    {
+                      "name": "person",
+                      "spec": [
+                        {
+                          "name": "email",
+                          "type": "text",
+                          "label": "Email"
+                        }
+                      ],
+                      "type": "collection",
+                      "label": "Person"
+                    }
+                  ],
+                  "type": "collection",
+                  "label": "Created By"
+                },
+                {
+                  "name": "formula",
+                  "spec": [
+                    {
+                      "name": "type",
+                      "type": "text",
+                      "label": "Type"
+                    },
+                    {
+                      "name": "string",
+                      "type": "text",
+                      "label": "String"
+                    }
+                  ],
+                  "type": "collection",
+                  "label": "Formula"
+                },
+                {
+                  "name": "relation",
+                  "spec": {
+                    "spec": [
+                      {
+                        "name": "id",
+                        "type": "text",
+                        "label": "ID"
+                      }
+                    ],
+                    "type": "collection"
+                  },
+                  "type": "array",
+                  "label": "Relation"
+                },
+                {
+                  "name": "label",
+                  "type": "text",
+                  "label": "Label"
+                }
+              ],
+              "type": "collection"
+            },
+            "type": "array",
+            "label": "Properties"
+          },
+          {
+            "name": "properties_value",
+            "label": "Properties Value",
+            "type": "collection",
+            "spec": [
+              {
+                "name": "원문링크",
+                "label": "원문링크",
+                "type": "text"
+              },
+              {
+                "name": "발행일시",
+                "label": "발행일시",
+                "type": "collection",
+                "spec": [
+                  {
+                    "name": "start",
+                    "type": "date",
+                    "label": "Start"
+                  },
+                  {
+                    "name": "end",
+                    "type": "date",
+                    "label": "End"
+                  },
+                  {
+                    "name": "time_zone",
+                    "type": "text",
+                    "label": "Time Zone"
+                  }
+                ]
+              },
+              {
+                "name": "감성",
+                "label": "감성",
+                "type": "collection",
+                "spec": [
+                  {
+                    "name": "id",
+                    "type": "text",
+                    "label": "ID"
+                  },
+                  {
+                    "name": "name",
+                    "type": "text",
+                    "label": "Name"
+                  },
+                  {
+                    "name": "color",
+                    "type": "text",
+                    "label": "Color"
+                  }
+                ]
+              },
+              {
+                "name": "요약문",
+                "label": "요약문",
+                "type": "array",
+                "spec": [
+                  {
+                    "name": "type",
+                    "type": "text",
+                    "label": "Type"
+                  },
+                  {
+                    "name": "text",
+                    "type": "collection",
+                    "spec": [
+                      {
+                        "name": "content",
+                        "type": "text",
+                        "label": "Content"
+                      },
+                      {
+                        "name": "link",
+                        "type": "text",
+                        "label": "Link"
+                      }
+                    ],
+                    "label": "Text"
+                  },
+                  {
+                    "name": "annotations",
+                    "type": "collection",
+                    "spec": [
+                      {
+                        "name": "bold",
+                        "type": "boolean",
+                        "label": "Bold"
+                      },
+                      {
+                        "name": "italic",
+                        "type": "boolean",
+                        "label": "Italic"
+                      },
+                      {
+                        "name": "strikethrough",
+                        "type": "boolean",
+                        "label": "Strikethrough"
+                      },
+                      {
+                        "name": "underline",
+                        "type": "boolean",
+                        "label": "Underline"
+                      },
+                      {
+                        "name": "code",
+                        "type": "boolean",
+                        "label": "Code"
+                      },
+                      {
+                        "name": "color",
+                        "type": "text",
+                        "label": "Color"
+                      }
+                    ],
+                    "label": "Annotations"
+                  },
+                  {
+                    "name": "plain_text",
+                    "type": "text",
+                    "label": "Plain Text"
+                  },
+                  {
+                    "name": "href",
+                    "type": "text",
+                    "label": "Href"
+                  }
+                ]
+              },
+              {
+                "name": "제목",
+                "label": "제목",
+                "type": "array",
+                "spec": [
+                  {
+                    "name": "type",
+                    "type": "text",
+                    "label": "Type"
+                  },
+                  {
+                    "name": "text",
+                    "type": "collection",
+                    "spec": [
+                      {
+                        "name": "content",
+                        "type": "text",
+                        "label": "Content"
+                      },
+                      {
+                        "name": "link",
+                        "type": "text",
+                        "label": "Link"
+                      }
+                    ],
+                    "label": "Text"
+                  },
+                  {
+                    "name": "annotations",
+                    "type": "collection",
+                    "spec": [
+                      {
+                        "name": "bold",
+                        "type": "boolean",
+                        "label": "Bold"
+                      },
+                      {
+                        "name": "italic",
+                        "type": "boolean",
+                        "label": "Italic"
+                      },
+                      {
+                        "name": "strikethrough",
+                        "type": "boolean",
+                        "label": "Strikethrough"
+                      },
+                      {
+                        "name": "underline",
+                        "type": "boolean",
+                        "label": "Underline"
+                      },
+                      {
+                        "name": "code",
+                        "type": "boolean",
+                        "label": "Code"
+                      },
+                      {
+                        "name": "color",
+                        "type": "text",
+                        "label": "Color"
+                      }
+                    ],
+                    "label": "Annotations"
+                  },
+                  {
+                    "name": "plain_text",
+                    "type": "text",
+                    "label": "Plain Text"
+                  },
+                  {
+                    "name": "href",
+                    "type": "text",
+                    "label": "Href"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "onerror": [
+        {
+          "id": 9,
+          "module": "builtin:Ignore",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 1500,
+              "y": -150
+            },
+            "setupValidation": {
+              "version": 1,
+              "configuration": "19a3c3342ff25f13",
+              "result": {
+                "valid": true,
+                "fields": []
+              }
+            },
+            "restore": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "module": "datastore:AddRecord",
+      "version": 1,
+      "parameters": {
+        "datastore": 237252
+      },
+      "mapper": {
+        "key": "{{1.rssFields.guid}}",
+        "overwrite": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": -450
+        },
+        "setupValidation": {
+          "version": 1,
+          "configuration": "6124b144688243c9",
+          "result": {
+            "valid": true,
+            "fields": []
+          }
+        },
+        "restore": {
+          "parameters": {
+            "datastore": {
+              "label": "Saved_News"
+            }
+          },
+          "expect": {
+            "overwrite": {
+              "mode": "chose"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "datastore",
+            "type": "datastore",
+            "label": "Data store",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "key",
+            "type": "text",
+            "label": "Key"
+          },
+          {
+            "name": "overwrite",
+            "type": "boolean",
+            "label": "Overwrite an existing record",
+            "required": true
+          }
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "us2.make.com",
+    "notes": []
+  }
+}
