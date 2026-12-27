@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 import subprocess
 from pathlib import Path
 
@@ -36,7 +35,28 @@ def fitted(name: str) -> Image.Image:
 
 MAP = fitted("scene01_map_v1.png")
 CARDS = fitted("scene02_cards_v1.png")
-BEACH = fitted("scene03_beach_v2.png")
+KLING_CLIP = ASSETS / "scene03_wave_kling_v1.mp4"
+
+
+def load_clip_frames(path: Path, count: int) -> list[Image.Image]:
+    """Decode an AI-generated clip and scale it to the ad size (no cropping)."""
+    command = [
+        imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-i", str(path),
+        "-vf", f"scale={WIDTH}:{HEIGHT}:flags=lanczos", "-r", str(FPS),
+        "-frames:v", str(count), "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
+    ]
+    raw = subprocess.run(command, check=True, capture_output=True).stdout
+    size = WIDTH * HEIGHT * 3
+    frames = [Image.frombytes("RGB", (WIDTH, HEIGHT), raw[i:i + size])
+              for i in range(0, len(raw) - size + 1, size)]
+    if len(frames) < count:
+        raise RuntimeError(f"{path.name}: expected {count} frames, got {len(frames)}")
+    return frames
+
+
+# Scene 3 uses the Kling image-to-video clip made from scene03_beach_v2.png.
+# Its watermark is kept as generated (Kling free plan).
+WAVE_FRAMES = load_clip_frames(KLING_CLIP, 3 * FPS)
 
 
 def centered(draw: ImageDraw.ImageDraw, text: str, y: int, size: int, fill=NAVY, bold=False):
@@ -87,14 +107,9 @@ def render_frame(frame_index: int) -> Image.Image:
                                     outline=(61, 169, 210, round(115 * pulse)), width=4)
         frame = Image.alpha_composite(frame, overlay)
     else:
-        frame = BEACH.convert("RGBA")
+        frame = WAVE_FRAMES[frame_index - 5 * FPS].convert("RGBA")
         overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
         d = ImageDraw.Draw(overlay)
-        # A narrow moving surf glint gives the fixed illustration gentle life.
-        wave_y = 612 + 10 * math.sin((t - 5) * 2.0)
-        points = [(x, wave_y + 8 * math.sin(x / 65 + (t - 5) * 2.4))
-                  for x in range(0, 701, 12)]
-        d.line(points, fill=(255, 255, 246, 130), width=7, joint="curve")
         d.rounded_rectangle((679, 72, 1210, 510), radius=38,
                             fill=(255, 252, 242, 228))
         d.text((735, 122), "소리따라", font=font(79, True), fill=TEAL)
@@ -132,7 +147,7 @@ def main() -> None:
     clips = [
         render_scene("scene01_intro_v1.mp4", 0, 2 * FPS),
         render_scene("scene02_select_v1.mp4", 2 * FPS, 3 * FPS),
-        render_scene("scene03_wave_v1.mp4", 5 * FPS, 3 * FPS),
+        render_scene("scene03_wave_v2.mp4", 5 * FPS, 3 * FPS),
     ]
     audio = next(ASSETS.glob("music-8s-*.wav"))
     command = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error"]

@@ -89,7 +89,7 @@ for line in SOURCE.read_text(encoding="utf-8").splitlines():
         continue
     if line.startswith("# "):
         story.append(Paragraph(markup(line[2:]), title_style))
-        story.append(Paragraph("8초 광고 · 1280×720 · 2026-12-26", body_style))
+        story.append(Paragraph("8초 광고 · 1280×720 · 2026-12-27", body_style))
         previews = []
         for label in ("scene01", "scene02", "scene03"):
             path = ROOT / "assets" / f"preview_{label}.png"
